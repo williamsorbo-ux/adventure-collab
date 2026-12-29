@@ -63,7 +63,7 @@ function PlanPage() {
 
   const participantsQuery = useQuery({
     queryKey: ["participants", plan?.id],
-    queryFn: () => fetchParticipants(plan!.id),
+    queryFn: () => fetchParticipants(plan!.share_code),
     enabled: !!plan,
   });
   const participants = participantsQuery.data ?? [];
@@ -216,7 +216,7 @@ function JoinCard({
     if (name.trim().length < 2) return;
     setSaving(true);
     try {
-      const participant = await joinPlan(plan.id, name.trim(), participantCount);
+      const participant = await joinPlan(plan.share_code, name.trim());
       onJoined(participant);
       toast.success(`Välkommen, ${participant.name}!`);
     } catch (err) {

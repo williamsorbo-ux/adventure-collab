@@ -54,7 +54,10 @@ export const Route = createFileRoute("/api/public/plans")({
         output: Plan,
         handler: async ({ input, supabase, userId }) => {
           const label = TYPE_LABELS[input.subcategory ?? input.planType] ?? "Plan";
-          const { data, error } = await supabase
+          // The creator is not a member until the participant row exists, so both rows are written with the
+          // privileged client after sign-in was verified.
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data, error } = await supabaseAdmin
             .from("plans")
             .insert({
               share_code: makeShareCode(),
@@ -68,7 +71,7 @@ export const Route = createFileRoute("/api/public/plans")({
             .select(PLAN_COLUMNS)
             .single();
           if (error) throw error;
-          const { error: joinError } = await supabase.from("participants").insert({
+          const { error: joinError } = await supabaseAdmin.from("participants").insert({
             plan_id: data.id,
             user_id: userId,
             name: await profileName(supabase, userId),

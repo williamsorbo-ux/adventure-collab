@@ -1,4 +1,15 @@
-import { supabase } from "@/integrations/supabase/client";
+import {
+  createPlanFn,
+  getPlanFn,
+  joinPlanFn,
+  listExpensesFn,
+  listMemoriesFn,
+  listMessagesFn,
+  listParticipantsFn,
+  listSettlementsFn,
+  listTodosFn,
+  signMemoryUrlsFn,
+} from "./guest.functions";
 
 export const CURRENCIES = ["SEK", "EUR", "USD", "CZK", "NOK", "DKK", "GBP"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -259,85 +270,53 @@ export function computeDebts(balances: Record<string, Record<string, number>>): 
 
 /* ---------- data access ---------- */
 
+// Guests have no account: the share code in the link is what opens a plan, so every read and write goes
+// through the server with that code.
+
 export async function fetchPlanByCode(code: string) {
-  const { data, error } = await supabase
-    .from("plans")
-    .select("*")
-    .eq("share_code", code)
-    .maybeSingle();
-  if (error) throw error;
-  return (data as Plan | null) ?? null;
+  return ((await getPlanFn({ data: { code } })) as Plan | null) ?? null;
 }
 
-export async function fetchParticipants(planId: string) {
-  const { data, error } = await supabase
-    .from("participants")
-    .select("*")
-    .eq("plan_id", planId)
-    .order("created_at", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as Participant[];
+export async function fetchParticipants(code: string) {
+  return (await listParticipantsFn({ data: { code } })) as Participant[];
 }
 
-export async function fetchMessages(planId: string) {
-  const { data, error } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("plan_id", planId)
-    .order("created_at", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as Message[];
+export async function fetchMessages(code: string) {
+  return (await listMessagesFn({ data: { code } })) as Message[];
 }
 
-export async function fetchExpenses(planId: string) {
-  const { data, error } = await supabase
-    .from("expenses")
-    .select("*, expense_shares(*)")
-    .eq("plan_id", planId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as unknown as Expense[];
+export async function fetchExpenses(code: string) {
+  return (await listExpensesFn({ data: { code } })) as unknown as Expense[];
 }
 
-export async function fetchSettlements(planId: string) {
-  const { data, error } = await supabase.from("settlements").select("*").eq("plan_id", planId);
-  if (error) throw error;
-  return (data ?? []) as Settlement[];
+export async function fetchSettlements(code: string) {
+  return (await listSettlementsFn({ data: { code } })) as Settlement[];
 }
 
-export async function fetchMemories(planId: string) {
-  const { data, error } = await supabase
-    .from("memories")
-    .select("*")
-    .eq("plan_id", planId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as Memory[];
+export async function fetchMemories(code: string) {
+  return (await listMemoriesFn({ data: { code } })) as Memory[];
 }
 
-export async function signMemoryUrls(paths: string[]) {
+export async function signMemoryUrls(code: string, paths: string[]) {
   if (paths.length === 0) return {} as Record<string, string>;
-  const { data, error } = await supabase.storage.from("memories").createSignedUrls(paths, 3600);
-  if (error) throw error;
-  const map: Record<string, string> = {};
-  for (const item of data ?? []) {
-    if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
-  }
-  return map;
+  return signMemoryUrlsFn({ data: { code, paths } });
 }
 
-export async function joinPlan(planId: string, name: string, colorIndex: number) {
-  const { data, error } = await supabase
-    .from("participants")
-    .insert({
-      plan_id: planId,
-      name,
-      color: PARTICIPANT_COLORS[colorIndex % PARTICIPANT_COLORS.length]!,
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  return data as Participant;
+export async function joinPlan(code: string, name: string) {
+  return (await joinPlanFn({ data: { code, name } })) as Participant;
+}
+
+export async function createPlan(input: {
+  planType: "resa" | "event" | "helg" | "annat";
+  subcategory: "kompisresa" | "svensexa" | "mohippa" | "skidresa" | "sportresa" | null;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  name: string;
+}) {
+  const created = await createPlanFn({ data: input });
+  return { plan: created.plan as Plan, participant: created.participant as Participant };
 }
 
 /* ---------- todos ---------- */
@@ -359,14 +338,8 @@ export interface Todo {
   todo_assignees: TodoAssignee[];
 }
 
-export async function fetchTodos(planId: string) {
-  const { data, error } = await supabase
-    .from("todos")
-    .select("*, todo_assignees(*)")
-    .eq("plan_id", planId)
-    .order("created_at", { ascending: true });
-  if (error) throw error;
-  return (data ?? []) as unknown as Todo[];
+export async function fetchTodos(code: string) {
+  return (await listTodosFn({ data: { code } })) as unknown as Todo[];
 }
 
 /* ---------- per person totals ---------- */

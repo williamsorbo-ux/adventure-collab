@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, ListChecks, Plus, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { supabase } from "@/integrations/supabase/client";
+import { addTodoFn, removeTodoFn, setTodoDoneFn, toggleAssigneeFn } from "@/lib/guest.functions";
 import { fetchTodos, initials, type Participant, type Plan, type Todo } from "@/lib/plans";
 
 interface Props {
@@ -30,26 +30,11 @@ export function TodosTab({ plan, participants, me }: Props) {
 
   const { data: todos = [] } = useQuery({
     queryKey: ["todos", plan.id],
-    queryFn: () => fetchTodos(plan.id),
+    queryFn: () => fetchTodos(plan.share_code),
+    refetchInterval: 4000,
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["todos", plan.id] });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`todos-${plan.id}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "todos" }, () => {
-        void refresh();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "todo_assignees" }, () => {
-        void refresh();
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan.id]);
 
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? "Okänd";
   const colorOf = (id: string) => participants.find((p) => p.id === id)?.color ?? "#2F5D50";
@@ -58,18 +43,9 @@ export function TodosTab({ plan, participants, me }: Props) {
     if (title.trim().length < 2) return;
     setSaving(true);
     try {
-      const { data: todo, error } = await supabase
-        .from("todos")
-        .insert({ plan_id: plan.id, title: title.trim(), created_by_name: me?.name ?? null })
-        .select()
-        .single();
-      if (error) throw error;
-      if (assignees.length > 0) {
-        const { error: aErr } = await supabase
-          .from("todo_assignees")
-          .insert(assignees.map((id) => ({ todo_id: todo.id, participant_id: id })));
-        if (aErr) throw aErr;
-      }
+      await addTodoFn({
+        data: { code: plan.share_code, title: title.trim(), createdByName: me?.name ?? null, assignees },
+      });
       setTitle("");
       setAssignees([]);
       void refresh();
@@ -82,11 +58,11 @@ export function TodosTab({ plan, participants, me }: Props) {
   }
 
   async function toggleDone(todo: Todo) {
-    const { error } = await supabase
-      .from("todos")
-      .update({ done: !todo.done, done_at: todo.done ? null : new Date().toISOString() })
-      .eq("id", todo.id);
-    if (error) {
+    const failed = await setTodoDoneFn({ data: { code: plan.share_code, id: todo.id, done: !todo.done } }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte uppdatera uppgiften");
       return;
     }
@@ -94,20 +70,18 @@ export function TodosTab({ plan, participants, me }: Props) {
   }
 
   async function toggleAssignee(todo: Todo, participantId: string) {
-    const existing = todo.todo_assignees?.find((a) => a.participant_id === participantId);
-    if (existing) {
-      await supabase.from("todo_assignees").delete().eq("id", existing.id);
-    } else {
-      await supabase
-        .from("todo_assignees")
-        .insert({ todo_id: todo.id, participant_id: participantId });
-    }
+    await toggleAssigneeFn({ data: { code: plan.share_code, todoId: todo.id, participantId } }).catch(() =>
+      toast.error("Kunde inte uppdatera uppgiften"),
+    );
     void refresh();
   }
 
   async function removeTodo(id: string) {
-    const { error } = await supabase.from("todos").delete().eq("id", id);
-    if (error) {
+    const failed = await removeTodoFn({ data: { code: plan.share_code, id } }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte ta bort uppgiften");
       return;
     }

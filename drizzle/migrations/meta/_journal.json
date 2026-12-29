@@ -15,6 +15,13 @@
       "when": 1798556574014,
       "tag": "0001_link_accounts_reports_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798557530430,
+      "tag": "0002_lock_plan_data_to_members",
+      "breakpoints": true
     }
   ]
 }

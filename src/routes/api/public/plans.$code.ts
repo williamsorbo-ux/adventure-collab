@@ -20,7 +20,9 @@ export const Route = createFileRoute("/api/public/plans/$code")({
         }),
         handler: async ({ input, supabase, userId, request }) => {
           const code = input.code.trim().toLowerCase();
-          const { data: plan, error } = await supabase
+          // The share code is what lets a signed-in person see a plan before joining it.
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: plan, error } = await supabaseAdmin
             .from("plans")
             .select(PLAN_COLUMNS)
             .eq("share_code", code)

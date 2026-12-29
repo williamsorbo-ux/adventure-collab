@@ -13,12 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
 import {
-  PARTICIPANT_COLORS,
   PLAN_TYPES,
   TRIP_SUBCATEGORIES,
-  makeShareCode,
+  createPlan as createGuestPlan,
   rememberPlan,
   setGuest,
 } from "@/lib/plans";
@@ -65,32 +63,20 @@ export function PlanWizard({ open, onOpenChange }: Props) {
     if (!range?.from) return;
     setSaving(true);
     try {
-      const code = makeShareCode();
       const fallbackTitle =
         title.trim() ||
         `${TRIP_SUBCATEGORIES.find((s) => s.id === subcategory)?.label ?? PLAN_TYPES.find((t) => t.id === planType)?.label ?? "Plan"} – ${destination.trim()}`;
 
-      const { data: plan, error } = await supabase
-        .from("plans")
-        .insert({
-          share_code: code,
-          plan_type: planType!,
-          subcategory,
-          title: fallbackTitle,
-          destination: destination.trim(),
-          start_date: format(range.from, "yyyy-MM-dd"),
-          end_date: format(range.to ?? range.from, "yyyy-MM-dd"),
-        })
-        .select()
-        .single();
-      if (error) throw error;
-
-      const { data: participant, error: pErr } = await supabase
-        .from("participants")
-        .insert({ plan_id: plan.id, name: name.trim(), color: PARTICIPANT_COLORS[0]! })
-        .select()
-        .single();
-      if (pErr) throw pErr;
+      const { plan, participant } = await createGuestPlan({
+        planType: planType as "resa" | "event" | "helg" | "annat",
+        subcategory: subcategory as "kompisresa" | "svensexa" | "mohippa" | "skidresa" | "sportresa" | null,
+        title: fallbackTitle,
+        destination: destination.trim(),
+        startDate: format(range.from, "yyyy-MM-dd"),
+        endDate: format(range.to ?? range.from, "yyyy-MM-dd"),
+        name: name.trim(),
+      });
+      const code = plan.share_code;
 
       setGuest(plan.id, { participantId: participant.id, name: participant.name });
       rememberPlan({

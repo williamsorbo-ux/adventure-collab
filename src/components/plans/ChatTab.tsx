@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { sendMessageFn } from "@/lib/guest.functions";
 import { cn } from "@/lib/utils";
 import { fetchMessages, initials, type Participant, type Plan } from "@/lib/plans";
 
@@ -25,24 +25,9 @@ export function ChatTab({ plan, participants, me }: Props) {
 
   const { data: messages = [] } = useQuery({
     queryKey: ["messages", plan.id],
-    queryFn: () => fetchMessages(plan.id),
+    queryFn: () => fetchMessages(plan.share_code),
+    refetchInterval: 4000,
   });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`chat-${plan.id}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `plan_id=eq.${plan.id}` },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: ["messages", plan.id] });
-        },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [plan.id, queryClient]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -53,12 +38,10 @@ export function ChatTab({ plan, participants, me }: Props) {
     if (!body || !me) return;
     setSending(true);
     setDraft("");
-    const { error } = await supabase.from("messages").insert({
-      plan_id: plan.id,
-      participant_id: me.id,
-      author_name: me.name,
-      body,
-    });
+    const error = await sendMessageFn({ data: { code: plan.share_code, participantId: me.id, body } }).then(
+      () => null,
+      (err: unknown) => err,
+    );
     setSending(false);
     if (error) {
       toast.error("Meddelandet kunde inte skickas");

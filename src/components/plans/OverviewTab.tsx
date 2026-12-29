@@ -4,7 +4,7 @@ import { Copy, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { supabase } from "@/integrations/supabase/client";
+import { setTodoDoneFn } from "@/lib/guest.functions";
 import {
   computeBalances,
   computeDebts,
@@ -40,19 +40,19 @@ export function OverviewTab({ plan, participants, meId, onNavigate }: Props) {
 
   const { data: expenses = [] } = useQuery({
     queryKey: ["expenses", plan.id],
-    queryFn: () => fetchExpenses(plan.id),
+    queryFn: () => fetchExpenses(plan.share_code),
   });
   const { data: settlements = [] } = useQuery({
     queryKey: ["settlements", plan.id],
-    queryFn: () => fetchSettlements(plan.id),
+    queryFn: () => fetchSettlements(plan.share_code),
   });
   const { data: todos = [] } = useQuery({
     queryKey: ["todos", plan.id],
-    queryFn: () => fetchTodos(plan.id),
+    queryFn: () => fetchTodos(plan.share_code),
   });
   const { data: memories = [] } = useQuery({
     queryKey: ["memories", plan.id],
-    queryFn: () => fetchMemories(plan.id),
+    queryFn: () => fetchMemories(plan.share_code),
   });
 
   /* ---- money ---- */
@@ -75,11 +75,11 @@ export function OverviewTab({ plan, participants, meId, onNavigate }: Props) {
   const doneCount = todos.length - openTodos.length;
 
   async function toggleTodo(todo: Todo) {
-    const { error } = await supabase
-      .from("todos")
-      .update({ done: true, done_at: new Date().toISOString() })
-      .eq("id", todo.id);
-    if (error) {
+    const failed = await setTodoDoneFn({ data: { code: plan.share_code, id: todo.id, done: true } }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte uppdatera uppgiften");
       return;
     }
@@ -92,7 +92,7 @@ export function OverviewTab({ plan, participants, meId, onNavigate }: Props) {
   useEffect(() => {
     if (preview.length === 0) return;
     let active = true;
-    signMemoryUrls(preview.map((m) => m.storage_path))
+    signMemoryUrls(plan.share_code, preview.map((m) => m.storage_path))
       .then((map) => active && setUrls(map))
       .catch((err) => console.error(err));
     return () => {

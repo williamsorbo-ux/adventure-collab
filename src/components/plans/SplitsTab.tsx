@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { supabase } from "@/integrations/supabase/client";
+import { addExpenseFn, addSettlementFn, removeExpenseFn } from "@/lib/guest.functions";
 import {
   CURRENCIES,
   computeBalances,
@@ -51,11 +51,11 @@ export function SplitsTab({ plan, participants, me, startOpen = false }: Props) 
 
   const { data: expenses = [] } = useQuery({
     queryKey: ["expenses", plan.id],
-    queryFn: () => fetchExpenses(plan.id),
+    queryFn: () => fetchExpenses(plan.share_code),
   });
   const { data: settlements = [] } = useQuery({
     queryKey: ["settlements", plan.id],
-    queryFn: () => fetchSettlements(plan.id),
+    queryFn: () => fetchSettlements(plan.share_code),
   });
 
   const totals = useMemo(() => computePersonTotals(expenses), [expenses]);
@@ -74,14 +74,13 @@ export function SplitsTab({ plan, participants, me, startOpen = false }: Props) 
   }
 
   async function markPaid(fromId: string, toId: string, amount: number, currency: string) {
-    const { error } = await supabase.from("settlements").insert({
-      plan_id: plan.id,
-      from_participant_id: fromId,
-      to_participant_id: toId,
-      amount,
-      currency,
-    });
-    if (error) {
+    const failed = await addSettlementFn({
+      data: { code: plan.share_code, fromId, toId, amount, currency: currency as (typeof CURRENCIES)[number] },
+    }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte markera som betald");
       return;
     }
@@ -90,8 +89,11 @@ export function SplitsTab({ plan, participants, me, startOpen = false }: Props) 
   }
 
   async function removeExpense(id: string) {
-    const { error } = await supabase.from("expenses").delete().eq("id", id);
-    if (error) {
+    const failed = await removeExpenseFn({ data: { code: plan.share_code, id } }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte ta bort utgiften");
       return;
     }
@@ -360,33 +362,23 @@ function ExpenseDialog({
     }
     setSaving(true);
     try {
-      const { data: expense, error } = await supabase
-        .from("expenses")
-        .insert({
-          plan_id: plan.id,
-          payer_id: payerId,
-          amount: value,
-          currency,
-          description: description.trim(),
-          split_mode: mode,
-        })
-        .select()
-        .single();
-      if (error) throw error;
-
-      const rows =
+      const shares =
         mode === "equal"
-          ? included.map((id) => ({ expense_id: expense.id, participant_id: id, percent: 0 }))
+          ? included.map((id) => ({ participantId: id, percent: 0 }))
           : participants
               .filter((p) => (Number(percents[p.id]) || 0) > 0)
-              .map((p) => ({
-                expense_id: expense.id,
-                participant_id: p.id,
-                percent: Number(percents[p.id]),
-              }));
-
-      const { error: shareErr } = await supabase.from("expense_shares").insert(rows);
-      if (shareErr) throw shareErr;
+              .map((p) => ({ participantId: p.id, percent: Number(percents[p.id]) }));
+      await addExpenseFn({
+        data: {
+          code: plan.share_code,
+          payerId,
+          amount: value,
+          currency: currency as (typeof CURRENCIES)[number],
+          description: description.trim(),
+          splitMode: mode,
+          shares,
+        },
+      });
 
       toast.success("Utgift tillagd");
       onDone();

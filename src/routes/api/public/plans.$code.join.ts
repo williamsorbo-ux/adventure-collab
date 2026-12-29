@@ -12,7 +12,9 @@ export const Route = createFileRoute("/api/public/plans/$code/join")({
         input: z.object({ code: z.string() }),
         output: z.object({ participantId: z.uuid() }),
         handler: async ({ input, supabase, userId }) => {
-          const { data: plan, error } = await supabase
+          // Joining with the share code is what makes the caller a member, so it runs with the privileged client.
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: plan, error } = await supabaseAdmin
             .from("plans")
             .select("id")
             .eq("share_code", input.code.trim().toLowerCase())
@@ -28,12 +30,12 @@ export const Route = createFileRoute("/api/public/plans/$code/join")({
             .maybeSingle();
           if (existingError) throw existingError;
           if (existing) return { participantId: existing.id };
-          const { count, error: countError } = await supabase
+          const { count, error: countError } = await supabaseAdmin
             .from("participants")
             .select("id", { count: "exact", head: true })
             .eq("plan_id", plan.id);
           if (countError) throw countError;
-          const { data, error: insertError } = await supabase
+          const { data, error: insertError } = await supabaseAdmin
             .from("participants")
             .insert({
               plan_id: plan.id,

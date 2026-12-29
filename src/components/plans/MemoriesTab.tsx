@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { addMemoryFn, createMemoryUploadFn, removeMemoryFn } from "@/lib/guest.functions";
 import { fetchMemories, signMemoryUrls, type Participant, type Plan } from "@/lib/plans";
 
 interface Props {
@@ -19,7 +20,7 @@ export function MemoriesTab({ plan, me }: Props) {
 
   const { data: memories = [] } = useQuery({
     queryKey: ["memories", plan.id],
-    queryFn: () => fetchMemories(plan.id),
+    queryFn: () => fetchMemories(plan.share_code),
   });
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function MemoriesTab({ plan, me }: Props) {
       return;
     }
     let active = true;
-    signMemoryUrls(memories.map((m) => m.storage_path))
+    signMemoryUrls(plan.share_code, memories.map((m) => m.storage_path))
       .then((map) => {
         if (active) setUrls(map);
       })
@@ -47,20 +48,20 @@ export function MemoriesTab({ plan, me }: Props) {
           toast.error(`${file.name} är större än 50 MB`);
           continue;
         }
-        const ext = file.name.split(".").pop() ?? "bin";
-        const path = `${plan.id}/${crypto.randomUUID()}.${ext}`;
+        const ext = (file.name.split(".").pop() ?? "bin").replace(/[^a-zA-Z0-9]/g, "").slice(0, 5) || "bin";
+        const { path, token } = await createMemoryUploadFn({ data: { code: plan.share_code, extension: ext } });
         const { error: upErr } = await supabase.storage
           .from("memories")
-          .upload(path, file, { contentType: file.type });
+          .uploadToSignedUrl(path, token, file, { contentType: file.type });
         if (upErr) throw upErr;
-        const { error } = await supabase.from("memories").insert({
-          plan_id: plan.id,
-          participant_id: me.id,
-          uploader_name: me.name,
-          storage_path: path,
-          media_type: file.type.startsWith("video") ? "video" : "image",
+        await addMemoryFn({
+          data: {
+            code: plan.share_code,
+            participantId: me.id,
+            path,
+            mediaType: file.type.startsWith("video") ? "video" : "image",
+          },
         });
-        if (error) throw error;
       }
       toast.success("Minnen uppladdade");
       void queryClient.invalidateQueries({ queryKey: ["memories", plan.id] });
@@ -72,10 +73,12 @@ export function MemoriesTab({ plan, me }: Props) {
     }
   }
 
-  async function remove(id: string, path: string) {
-    await supabase.storage.from("memories").remove([path]);
-    const { error } = await supabase.from("memories").delete().eq("id", id);
-    if (error) {
+  async function remove(id: string) {
+    const failed = await removeMemoryFn({ data: { code: plan.share_code, id } }).then(
+      () => false,
+      () => true,
+    );
+    if (failed) {
       toast.error("Kunde inte ta bort minnet");
       return;
     }
@@ -127,7 +130,7 @@ export function MemoriesTab({ plan, me }: Props) {
                   size="icon"
                   className="size-7"
                   aria-label="Ta bort minne"
-                  onClick={() => void remove(m.id, m.storage_path)}
+                  onClick={() => void remove(m.id)}
                 >
                   <Trash2 className="size-3.5 text-muted-foreground" />
                 </Button>
