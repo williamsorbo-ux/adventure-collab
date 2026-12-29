@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      content_reports: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          id: string
+          plan_id: string
+          reason: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          plan_id: string
+          reason?: string
+          reporter_id?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          plan_id?: string
+          reason?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expense_shares: {
         Row: {
           created_at: string
@@ -205,6 +244,7 @@ export type Database = {
           id: string
           name: string
           plan_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -213,6 +253,7 @@ export type Database = {
           id?: string
           name: string
           plan_id: string
+          user_id?: string | null
         }
         Update: {
           color?: string
@@ -220,6 +261,7 @@ export type Database = {
           id?: string
           name?: string
           plan_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -267,6 +309,31 @@ export type Database = {
           start_date?: string | null
           subcategory?: string | null
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_path: string | null
+          created_at: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_path?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
           updated_at?: string
         }
         Relationships: []
@@ -399,6 +466,36 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_blocks: {
+        Row: {
+          blocked_participant_id: string
+          blocker_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_participant_id: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          blocked_participant_id?: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_participant_id_fkey"
+            columns: ["blocked_participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
             referencedColumns: ["id"]
           },
         ]

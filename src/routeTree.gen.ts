@@ -11,6 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PCodeRouteImport } from './routes/p.$code'
+import { Route as ApiPublicBlocksRouteImport } from './routes/api/public/blocks'
+import { Route as ApiPublicExpensesRouteImport } from './routes/api/public/expenses'
+import { Route as ApiPublicMemoriesRouteImport } from './routes/api/public/memories'
+import { Route as ApiPublicMessagesRouteImport } from './routes/api/public/messages'
+import { Route as ApiPublicPlansRouteImport } from './routes/api/public/plans'
+import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
+import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
+import { Route as ApiPublicSettlementsRouteImport } from './routes/api/public/settlements'
+import { Route as ApiPublicTodosRouteImport } from './routes/api/public/todos'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicMemoriesUploadRouteImport } from './routes/api/public/memories.upload'
+import { Route as ApiPublicPlansCodeRouteImport } from './routes/api/public/plans.$code'
+import { Route as ApiPublicProfileAvatarUploadRouteImport } from './routes/api/public/profile.avatar-upload'
+import { Route as ApiPublicPlansCodeJoinRouteImport } from './routes/api/public/plans.$code.join'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +36,203 @@ const PCodeRoute = PCodeRouteImport.update({
   path: '/p/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBlocksRoute = ApiPublicBlocksRouteImport.update({
+  id: '/api/public/blocks',
+  path: '/api/public/blocks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicExpensesRoute = ApiPublicExpensesRouteImport.update({
+  id: '/api/public/expenses',
+  path: '/api/public/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMemoriesRoute = ApiPublicMemoriesRouteImport.update({
+  id: '/api/public/memories',
+  path: '/api/public/memories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMessagesRoute = ApiPublicMessagesRouteImport.update({
+  id: '/api/public/messages',
+  path: '/api/public/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPlansRoute = ApiPublicPlansRouteImport.update({
+  id: '/api/public/plans',
+  path: '/api/public/plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
+  id: '/api/public/profile',
+  path: '/api/public/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicReportsRoute = ApiPublicReportsRouteImport.update({
+  id: '/api/public/reports',
+  path: '/api/public/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSettlementsRoute = ApiPublicSettlementsRouteImport.update({
+  id: '/api/public/settlements',
+  path: '/api/public/settlements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTodosRoute = ApiPublicTodosRouteImport.update({
+  id: '/api/public/todos',
+  path: '/api/public/todos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMemoriesUploadRoute = ApiPublicMemoriesUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => ApiPublicMemoriesRoute,
+} as any)
+const ApiPublicPlansCodeRoute = ApiPublicPlansCodeRouteImport.update({
+  id: '/$code',
+  path: '/$code',
+  getParentRoute: () => ApiPublicPlansRoute,
+} as any)
+const ApiPublicProfileAvatarUploadRoute =
+  ApiPublicProfileAvatarUploadRouteImport.update({
+    id: '/avatar-upload',
+    path: '/avatar-upload',
+    getParentRoute: () => ApiPublicProfileRoute,
+  } as any)
+const ApiPublicPlansCodeJoinRoute = ApiPublicPlansCodeJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => ApiPublicPlansCodeRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/p/$code': typeof PCodeRoute
+  '/api/public/blocks': typeof ApiPublicBlocksRoute
+  '/api/public/expenses': typeof ApiPublicExpensesRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRouteWithChildren
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/plans': typeof ApiPublicPlansRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/settlements': typeof ApiPublicSettlementsRoute
+  '/api/public/todos': typeof ApiPublicTodosRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/memories/upload': typeof ApiPublicMemoriesUploadRoute
+  '/api/public/plans/$code': typeof ApiPublicPlansCodeRouteWithChildren
+  '/api/public/profile/avatar-upload': typeof ApiPublicProfileAvatarUploadRoute
+  '/api/public/plans/$code/join': typeof ApiPublicPlansCodeJoinRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/p/$code': typeof PCodeRoute
+  '/api/public/blocks': typeof ApiPublicBlocksRoute
+  '/api/public/expenses': typeof ApiPublicExpensesRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRouteWithChildren
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/plans': typeof ApiPublicPlansRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/settlements': typeof ApiPublicSettlementsRoute
+  '/api/public/todos': typeof ApiPublicTodosRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/memories/upload': typeof ApiPublicMemoriesUploadRoute
+  '/api/public/plans/$code': typeof ApiPublicPlansCodeRouteWithChildren
+  '/api/public/profile/avatar-upload': typeof ApiPublicProfileAvatarUploadRoute
+  '/api/public/plans/$code/join': typeof ApiPublicPlansCodeJoinRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/p/$code': typeof PCodeRoute
+  '/api/public/blocks': typeof ApiPublicBlocksRoute
+  '/api/public/expenses': typeof ApiPublicExpensesRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRouteWithChildren
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/plans': typeof ApiPublicPlansRouteWithChildren
+  '/api/public/profile': typeof ApiPublicProfileRouteWithChildren
+  '/api/public/reports': typeof ApiPublicReportsRoute
+  '/api/public/settlements': typeof ApiPublicSettlementsRoute
+  '/api/public/todos': typeof ApiPublicTodosRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/memories/upload': typeof ApiPublicMemoriesUploadRoute
+  '/api/public/plans/$code': typeof ApiPublicPlansCodeRouteWithChildren
+  '/api/public/profile/avatar-upload': typeof ApiPublicProfileAvatarUploadRoute
+  '/api/public/plans/$code/join': typeof ApiPublicPlansCodeJoinRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/p/$code'
+  fullPaths:
+    | '/'
+    | '/p/$code'
+    | '/api/public/blocks'
+    | '/api/public/expenses'
+    | '/api/public/memories'
+    | '/api/public/messages'
+    | '/api/public/plans'
+    | '/api/public/profile'
+    | '/api/public/reports'
+    | '/api/public/settlements'
+    | '/api/public/todos'
+    | '/api/public/version'
+    | '/api/public/memories/upload'
+    | '/api/public/plans/$code'
+    | '/api/public/profile/avatar-upload'
+    | '/api/public/plans/$code/join'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/p/$code'
-  id: '__root__' | '/' | '/p/$code'
+  to:
+    | '/'
+    | '/p/$code'
+    | '/api/public/blocks'
+    | '/api/public/expenses'
+    | '/api/public/memories'
+    | '/api/public/messages'
+    | '/api/public/plans'
+    | '/api/public/profile'
+    | '/api/public/reports'
+    | '/api/public/settlements'
+    | '/api/public/todos'
+    | '/api/public/version'
+    | '/api/public/memories/upload'
+    | '/api/public/plans/$code'
+    | '/api/public/profile/avatar-upload'
+    | '/api/public/plans/$code/join'
+  id:
+    | '__root__'
+    | '/'
+    | '/p/$code'
+    | '/api/public/blocks'
+    | '/api/public/expenses'
+    | '/api/public/memories'
+    | '/api/public/messages'
+    | '/api/public/plans'
+    | '/api/public/profile'
+    | '/api/public/reports'
+    | '/api/public/settlements'
+    | '/api/public/todos'
+    | '/api/public/version'
+    | '/api/public/memories/upload'
+    | '/api/public/plans/$code'
+    | '/api/public/profile/avatar-upload'
+    | '/api/public/plans/$code/join'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PCodeRoute: typeof PCodeRoute
+  ApiPublicBlocksRoute: typeof ApiPublicBlocksRoute
+  ApiPublicExpensesRoute: typeof ApiPublicExpensesRoute
+  ApiPublicMemoriesRoute: typeof ApiPublicMemoriesRouteWithChildren
+  ApiPublicMessagesRoute: typeof ApiPublicMessagesRoute
+  ApiPublicPlansRoute: typeof ApiPublicPlansRouteWithChildren
+  ApiPublicProfileRoute: typeof ApiPublicProfileRouteWithChildren
+  ApiPublicReportsRoute: typeof ApiPublicReportsRoute
+  ApiPublicSettlementsRoute: typeof ApiPublicSettlementsRoute
+  ApiPublicTodosRoute: typeof ApiPublicTodosRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,13 +251,176 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/blocks': {
+      id: '/api/public/blocks'
+      path: '/api/public/blocks'
+      fullPath: '/api/public/blocks'
+      preLoaderRoute: typeof ApiPublicBlocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/expenses': {
+      id: '/api/public/expenses'
+      path: '/api/public/expenses'
+      fullPath: '/api/public/expenses'
+      preLoaderRoute: typeof ApiPublicExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/memories': {
+      id: '/api/public/memories'
+      path: '/api/public/memories'
+      fullPath: '/api/public/memories'
+      preLoaderRoute: typeof ApiPublicMemoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/messages': {
+      id: '/api/public/messages'
+      path: '/api/public/messages'
+      fullPath: '/api/public/messages'
+      preLoaderRoute: typeof ApiPublicMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/plans': {
+      id: '/api/public/plans'
+      path: '/api/public/plans'
+      fullPath: '/api/public/plans'
+      preLoaderRoute: typeof ApiPublicPlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/profile': {
+      id: '/api/public/profile'
+      path: '/api/public/profile'
+      fullPath: '/api/public/profile'
+      preLoaderRoute: typeof ApiPublicProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/reports': {
+      id: '/api/public/reports'
+      path: '/api/public/reports'
+      fullPath: '/api/public/reports'
+      preLoaderRoute: typeof ApiPublicReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/settlements': {
+      id: '/api/public/settlements'
+      path: '/api/public/settlements'
+      fullPath: '/api/public/settlements'
+      preLoaderRoute: typeof ApiPublicSettlementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/todos': {
+      id: '/api/public/todos'
+      path: '/api/public/todos'
+      fullPath: '/api/public/todos'
+      preLoaderRoute: typeof ApiPublicTodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/memories/upload': {
+      id: '/api/public/memories/upload'
+      path: '/upload'
+      fullPath: '/api/public/memories/upload'
+      preLoaderRoute: typeof ApiPublicMemoriesUploadRouteImport
+      parentRoute: typeof ApiPublicMemoriesRoute
+    }
+    '/api/public/plans/$code': {
+      id: '/api/public/plans/$code'
+      path: '/$code'
+      fullPath: '/api/public/plans/$code'
+      preLoaderRoute: typeof ApiPublicPlansCodeRouteImport
+      parentRoute: typeof ApiPublicPlansRoute
+    }
+    '/api/public/profile/avatar-upload': {
+      id: '/api/public/profile/avatar-upload'
+      path: '/avatar-upload'
+      fullPath: '/api/public/profile/avatar-upload'
+      preLoaderRoute: typeof ApiPublicProfileAvatarUploadRouteImport
+      parentRoute: typeof ApiPublicProfileRoute
+    }
+    '/api/public/plans/$code/join': {
+      id: '/api/public/plans/$code/join'
+      path: '/join'
+      fullPath: '/api/public/plans/$code/join'
+      preLoaderRoute: typeof ApiPublicPlansCodeJoinRouteImport
+      parentRoute: typeof ApiPublicPlansCodeRoute
+    }
   }
 }
+
+interface ApiPublicMemoriesRouteChildren {
+  ApiPublicMemoriesUploadRoute: typeof ApiPublicMemoriesUploadRoute
+}
+
+const ApiPublicMemoriesRouteChildren: ApiPublicMemoriesRouteChildren = {
+  ApiPublicMemoriesUploadRoute: ApiPublicMemoriesUploadRoute,
+}
+
+const ApiPublicMemoriesRouteWithChildren =
+  ApiPublicMemoriesRoute._addFileChildren(ApiPublicMemoriesRouteChildren)
+
+interface ApiPublicPlansCodeRouteChildren {
+  ApiPublicPlansCodeJoinRoute: typeof ApiPublicPlansCodeJoinRoute
+}
+
+const ApiPublicPlansCodeRouteChildren: ApiPublicPlansCodeRouteChildren = {
+  ApiPublicPlansCodeJoinRoute: ApiPublicPlansCodeJoinRoute,
+}
+
+const ApiPublicPlansCodeRouteWithChildren =
+  ApiPublicPlansCodeRoute._addFileChildren(ApiPublicPlansCodeRouteChildren)
+
+interface ApiPublicPlansRouteChildren {
+  ApiPublicPlansCodeRoute: typeof ApiPublicPlansCodeRouteWithChildren
+}
+
+const ApiPublicPlansRouteChildren: ApiPublicPlansRouteChildren = {
+  ApiPublicPlansCodeRoute: ApiPublicPlansCodeRouteWithChildren,
+}
+
+const ApiPublicPlansRouteWithChildren = ApiPublicPlansRoute._addFileChildren(
+  ApiPublicPlansRouteChildren,
+)
+
+interface ApiPublicProfileRouteChildren {
+  ApiPublicProfileAvatarUploadRoute: typeof ApiPublicProfileAvatarUploadRoute
+}
+
+const ApiPublicProfileRouteChildren: ApiPublicProfileRouteChildren = {
+  ApiPublicProfileAvatarUploadRoute: ApiPublicProfileAvatarUploadRoute,
+}
+
+const ApiPublicProfileRouteWithChildren =
+  ApiPublicProfileRoute._addFileChildren(ApiPublicProfileRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PCodeRoute: PCodeRoute,
+  ApiPublicBlocksRoute: ApiPublicBlocksRoute,
+  ApiPublicExpensesRoute: ApiPublicExpensesRoute,
+  ApiPublicMemoriesRoute: ApiPublicMemoriesRouteWithChildren,
+  ApiPublicMessagesRoute: ApiPublicMessagesRoute,
+  ApiPublicPlansRoute: ApiPublicPlansRouteWithChildren,
+  ApiPublicProfileRoute: ApiPublicProfileRouteWithChildren,
+  ApiPublicReportsRoute: ApiPublicReportsRoute,
+  ApiPublicSettlementsRoute: ApiPublicSettlementsRoute,
+  ApiPublicTodosRoute: ApiPublicTodosRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
